@@ -337,86 +337,7 @@
     });
   }
 
-  // 5. Playground page interactive zoom (+ / -) and draggable polaroid cards
-  function initPlaygroundCanvas() {
-    const zoomInBtn = document.querySelector('button[aria-label="Zoom in"]');
-    const zoomOutBtn = document.querySelector('button[aria-label="Zoom out"]');
-    if (!zoomInBtn && !zoomOutBtn) return;
-    if (zoomInBtn && zoomInBtn.dataset.caZoomBound) return;
-    if (zoomInBtn) zoomInBtn.dataset.caZoomBound = "1";
-
-    const canvas = document.querySelector(
-      '[style*="transformOrigin"], [style*="transform-origin"], [style*="scale(1)"]'
-    );
-    let scale = 1;
-    const minScale = 0.55;
-    const maxScale = 1.75;
-    const step = 0.15;
-
-    function applyScale() {
-      if (!canvas) return;
-      canvas.style.transform = `scale(${scale.toFixed(2)})`;
-    }
-
-    if (zoomInBtn) {
-      zoomInBtn.addEventListener("click", () => {
-        scale = Math.min(maxScale, scale + step);
-        applyScale();
-      });
-    }
-    if (zoomOutBtn) {
-      zoomOutBtn.addEventListener("click", () => {
-        scale = Math.max(minScale, scale - step);
-        applyScale();
-      });
-    }
-
-    const draggables = document.querySelectorAll(".cursor-grab");
-    let topZ = 30;
-    draggables.forEach((card) => {
-      if (card.dataset.caDragBound) return;
-      card.dataset.caDragBound = "1";
-      let dragging = false;
-      let startX = 0;
-      let startY = 0;
-      let offsetX = 0;
-      let offsetY = 0;
-
-      card.addEventListener("pointerdown", (e) => {
-        dragging = true;
-        topZ += 1;
-        card.style.zIndex = String(topZ);
-        startX = e.clientX;
-        startY = e.clientY;
-        offsetX = parseFloat(card.dataset.dragX || "0");
-        offsetY = parseFloat(card.dataset.dragY || "0");
-        card.setPointerCapture(e.pointerId);
-      });
-
-      card.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = (e.clientX - startX) / scale;
-        const dy = (e.clientY - startY) / scale;
-        const nx = offsetX + dx;
-        const ny = offsetY + dy;
-        card.dataset.dragX = String(nx);
-        card.dataset.dragY = String(ny);
-        card.style.translate = `${nx}px ${ny}px`;
-      });
-
-      const endDrag = (e) => {
-        if (!dragging) return;
-        dragging = false;
-        try {
-          card.releasePointerCapture(e.pointerId);
-        } catch (_) {}
-      };
-      card.addEventListener("pointerup", endDrag);
-      card.addEventListener("pointercancel", endDrag);
-    });
-  }
-
-  // 6. Multi-step Contact form (Step 1: message -> Step 2: name + email -> Success)
+  // 5. Multi-step Contact form (Step 1: message -> Step 2: name + email -> Success)
   function initContactForm() {
     const msgInput = document.getElementById("ca-contact-message");
     if (!msgInput) return;
@@ -521,7 +442,6 @@
     initCursorLens();
     initMobileMenu();
     initAboutJumpTabs();
-    initPlaygroundCanvas();
     initContactForm();
   }
 
